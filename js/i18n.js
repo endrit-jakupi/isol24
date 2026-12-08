@@ -22,8 +22,6 @@ window.I18N = {
     "hero.t2": "Exzellenz,",
     "hero.t3": "Erfahrung",
     "hero.text": "Wir bieten professionelle Dienstleistungen, die auf exzellenter Arbeit und langjähriger Erfahrung basieren – für Heizungs-, Kälte-, Sanitär- und Lüftungsanlagen in der ganzen Region.",
-    "hero.cta": "Offerte anfragen",
-    "hero.cta2": "Unsere Dienstleistungen",
 
     "services.title": "Unsere Dienstleistungen",
     "services.intro": "Von der einzelnen Leitung bis zur kompletten Technikzentrale: Wir isolieren sauber, dauerhaft und nach den geltenden Normen.",
@@ -115,8 +113,6 @@ window.I18N = {
     "hero.t2": "excellence,",
     "hero.t3": "expérience",
     "hero.text": "Nous proposons des prestations professionnelles fondées sur un travail d’excellence et une longue expérience – pour les installations de chauffage, de froid, sanitaires et de ventilation dans toute la région.",
-    "hero.cta": "Demander une offre",
-    "hero.cta2": "Nos prestations",
 
     "services.title": "Nos prestations",
     "services.intro": "De la conduite isolée à la centrale technique complète : nous isolons proprement, durablement et selon les normes en vigueur.",
@@ -208,8 +204,6 @@ window.I18N = {
     "hero.t2": "excellence,",
     "hero.t3": "experience",
     "hero.text": "We deliver professional services built on excellent workmanship and years of experience – for heating, cooling, plumbing and ventilation systems across the region.",
-    "hero.cta": "Request a quote",
-    "hero.cta2": "Our services",
 
     "services.title": "Our services",
     "services.intro": "From a single pipe to a complete plant room: we insulate cleanly, durably and to current standards.",

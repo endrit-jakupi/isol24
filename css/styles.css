@@ -340,13 +340,6 @@ h3 {
   color: rgba(255,255,255,.92);
   animation: copy-in .7s ease-out both 1.85s;
 }
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: clamp(20px, 2.6vw, 28px);
-  animation: copy-in .7s ease-out both 2.05s;
-}
 @keyframes copy-in {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: none; }
@@ -362,8 +355,6 @@ h3 {
   .hero-panel { padding: 18px 18px 20px; }
   .hero-title { font-size: 1.25rem; }
   .hero-text { margin-top: 8px; font-size: .8125rem; line-height: 1.5; }
-  .hero-actions { gap: 8px; margin-top: 14px; }
-  .hero-actions .btn { min-height: 38px; padding: 0 14px; font-size: .8125rem; }
   /* the panel reaches further down into the next section, which gets more room above its heading */
   main .hero { --overlap: 64px; }   /* "main" so this wins over the 760px rule further down */
   .hero .hero-inner { padding-top: max(310px, 41svh); }   /* more photo visible above the panel */
@@ -379,7 +370,7 @@ h3 {
 
 /* Reduced motion: everything in place right away */
 @media (prefers-reduced-motion: reduce) {
-  .hero-bg, .hero-frame, .hero-panel, .hero-title .line > span, .hero-text, .hero-actions { animation: none; }
+  .hero-bg, .hero-frame, .hero-panel, .hero-title .line > span, .hero-text { animation: none; }
 }
 
 /* ---------- Services ---------- */
