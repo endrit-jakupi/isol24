@@ -358,11 +358,12 @@ h3 {
    centred together with the white block that peeks out on its right */
 @media (max-width: 600px) {
   .hero-inner { justify-content: center; }
-  .hero-card { width: calc(100% - 32px); margin-right: 10px; }   /* 10px = how far the white block sticks out */
-  .hero-panel { padding: 20px 18px 22px; }
-  .hero-title { font-size: 1.4rem; }
-  .hero-text { margin-top: 10px; font-size: .875rem; line-height: 1.55; }
-  .hero-actions { gap: 10px; margin-top: 16px; }
+  .hero-card { width: min(calc(100% - 56px), 330px); margin-right: 10px; }   /* 10px = how far the white block sticks out */
+  .hero-panel { padding: 18px 18px 20px; }
+  .hero-title { font-size: 1.25rem; }
+  .hero-text { margin-top: 8px; font-size: .8125rem; line-height: 1.5; }
+  .hero-actions { gap: 8px; margin-top: 14px; }
+  .hero-actions .btn { min-height: 38px; padding: 0 14px; font-size: .8125rem; }
   /* the panel reaches further down into the next section, which gets more room above its heading */
   main .hero { --overlap: 64px; }   /* "main" so this wins over the 760px rule further down */
   .hero .hero-inner { padding-top: max(310px, 41svh); }   /* more photo visible above the panel */
