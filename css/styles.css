@@ -358,14 +358,14 @@ h3 {
    centred together with the white block that peeks out on its right */
 @media (max-width: 600px) {
   .hero-inner { justify-content: center; }
-  .hero-card { width: calc(100% - 16px); margin-right: 10px; }   /* 10px = how far the white block sticks out */
-  .hero-panel { padding: 22px 20px 24px; }
-  .hero-title { font-size: 1.5rem; }
-  .hero-text { margin-top: 12px; font-size: .9375rem; line-height: 1.55; }
-  .hero-actions { gap: 10px; margin-top: 18px; }
+  .hero-card { width: calc(100% - 32px); margin-right: 10px; }   /* 10px = how far the white block sticks out */
+  .hero-panel { padding: 20px 18px 22px; }
+  .hero-title { font-size: 1.4rem; }
+  .hero-text { margin-top: 10px; font-size: .875rem; line-height: 1.55; }
+  .hero-actions { gap: 10px; margin-top: 16px; }
   /* the panel reaches further down into the next section, which gets more room above its heading */
-  main .hero { --overlap: 64px; }
-  .hero .hero-inner { padding-top: max(280px, 38svh); }   /* more photo visible above the panel */   /* "main" so this wins over the 760px rule further down */
+  main .hero { --overlap: 64px; }   /* "main" so this wins over the 760px rule further down */
+  .hero .hero-inner { padding-top: max(310px, 41svh); }   /* more photo visible above the panel */
   .hero + .section { padding-top: 136px; }
   /* photo: zoomed in a little on the lower middle (the pumps and pipes) */
   .hero-bg { top: -9%; height: 130%; object-position: 50% 60%; }
