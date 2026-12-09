@@ -12,7 +12,7 @@
   --container: 1200px;
   --gutter: clamp(16px, 4vw, 32px);
   --header-h: 76px;
-  --section-pad: clamp(72px, 10vw, 128px);
+  --section-pad: clamp(48px, 6vw, 80px);   /* half the gap between two sections */
   --radius: 2px;
 }
 
@@ -94,6 +94,11 @@ h3 {
   padding: 0 var(--gutter);
 }
 .section { padding: var(--section-pad) 0; }
+/* the section under the hero keeps its larger top space: the red panel reaches into it */
+.hero + .section { padding-top: clamp(72px, 10vw, 128px); }
+@media (min-width: 601px) {   /* iPad and laptops: a little more room under the red panel */
+  .hero + .section { padding-top: calc(clamp(72px, 10vw, 128px) + 32px); }
+}
 .section-head { margin-bottom: clamp(36px, 5vw, 56px); }
 
 /* ---------- Buttons ---------- */
