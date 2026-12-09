@@ -304,11 +304,10 @@ h3 {
   animation: hero-settle 2.8s cubic-bezier(.2, .6, .2, 1) both;
 }
 .hero-media::after {
-  display: none;   /* shade turned off for now; delete this line to bring the darkening back */
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,.2) 50%, rgba(0,0,0,.5) 100%);
+  background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.32) 50%, rgba(0,0,0,.6) 100%);   /* was .12 / .2 / .5 */
 }
 @keyframes hero-settle { from { transform: scale(1.08); } to { transform: none; } }
 
