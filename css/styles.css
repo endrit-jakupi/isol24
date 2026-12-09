@@ -304,6 +304,7 @@ h3 {
   animation: hero-settle 2.8s cubic-bezier(.2, .6, .2, 1) both;
 }
 .hero-media::after {
+  display: none;   /* shade turned off for now; delete this line to bring the darkening back */
   content: "";
   position: absolute;
   inset: 0;
