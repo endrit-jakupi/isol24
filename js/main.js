@@ -231,67 +231,122 @@
 
   /* ---------- Before / after sliders ---------- */
   // The divider follows the page scroll: scrolling down wipes from "Vorher" to "Nachher",
-  // scrolling back up reverses it. Nothing moves on its own. Once a visitor drags a slider
-  // (or uses the arrow keys), that slider stays where they left it until it has left the screen.
+  // scrolling back up reverses it. Visitors can also drag it sideways; that slider then stays
+  // where they left it until it has left the screen.
+  // Built to stay smooth on phones:
+  //  - positions are measured once (and again only when the page size really changes), so each
+  //    scroll step is plain arithmetic with scrollY, no layout reads;
+  //  - the screen height is fixed at measuring time, so the iPhone address bar sliding in and
+  //    out (which changes the visible height) does not make the divider jump;
+  //  - only transforms are written, which the phone draws without repainting the photos;
+  //  - a finger only grabs the slider when it moves sideways; up/down swipes just scroll.
   var WIPE_START = 0.85; // slider centre at 85% of the screen height: divider at the right (all "Vorher")
   var WIPE_END = 0.35;   // slider centre at 35%: divider at the left (all "Nachher")
   var sliders = [];
-  document.querySelectorAll(".ba").forEach(function (ba) {
-    var range = ba.querySelector(".ba-range");
-    var slider = { ba: ba, held: false };
-    var dragging = false;
+  var viewH = window.innerHeight;
+  var viewW = window.innerWidth;
 
-    function setPos(p) {
+  document.querySelectorAll(".ba").forEach(function (ba) {
+    var s = {
+      ba: ba,
+      wrap: ba.querySelector(".ba-after-wrap"),
+      img: ba.querySelector(".ba-after"),
+      divider: ba.querySelector(".ba-divider"),
+      range: ba.querySelector(".ba-range"),
+      pos: -1, held: false, top: 0, height: 0, width: 0
+    };
+    var start = null, dragging = false;
+
+    s.setPos = function (p) {
       p = Math.max(0, Math.min(100, p));
-      ba.style.setProperty("--pos", p + "%");
-      range.value = Math.round(p);
-      ba.dataset.side = p < 20 ? "after" : p > 80 ? "before" : "";
-    }
-    slider.setPos = setPos;
+      if (Math.abs(p - s.pos) < 0.05) return;   // nothing visible changed
+      s.pos = p;
+      var px = (p / 100) * s.width;              // whole pixels in transforms keep the photo sharp
+      s.wrap.style.transform = "translate3d(" + px + "px,0,0)";
+      s.img.style.transform = "translate3d(" + (-px) + "px,0,0)";
+      s.divider.style.transform = "translate3d(" + px + "px,0,0)";
+      var side = p < 20 ? "after" : p > 80 ? "before" : "";
+      if (ba.dataset.side !== side) ba.dataset.side = side;
+    };
 
     function fromPointer(e) {
       var r = ba.getBoundingClientRect();
-      setPos(((e.clientX - r.left) / r.width) * 100);
+      s.setPos(((e.clientX - r.left) / r.width) * 100);
+      s.range.value = Math.round(s.pos);
     }
-
     ba.addEventListener("pointerdown", function (e) {
-      slider.held = true;
-      dragging = true;
-      ba.setPointerCapture(e.pointerId);
-      fromPointer(e);
+      if (e.pointerType === "mouse") {           // mouse: drag right away
+        dragging = true; s.held = true;
+        ba.setPointerCapture(e.pointerId);
+        fromPointer(e);
+      } else {                                   // touch / pen: wait to see which way the finger goes
+        start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      }
     });
     ba.addEventListener("pointermove", function (e) {
+      if (start && !dragging) {
+        var dx = Math.abs(e.clientX - start.x), dy = Math.abs(e.clientY - start.y);
+        if (dx > 8 && dx > dy) {                 // sideways: a drag
+          dragging = true; s.held = true;
+          try { ba.setPointerCapture(start.id); } catch (err) {}
+        } else if (dy > 8) {                     // up/down: the page scrolls, the wipe keeps following
+          start = null;
+        }
+      }
       if (dragging) fromPointer(e);
     });
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (type) {
-      ba.addEventListener(type, function () { dragging = false; });
+      ba.addEventListener(type, function () { dragging = false; start = null; });
     });
-    range.addEventListener("input", function () {
-      slider.held = true;
-      setPos(Number(range.value));
+    s.range.addEventListener("input", function () {
+      s.held = true;
+      s.setPos(Number(s.range.value));
     });
-    sliders.push(slider);
+    sliders.push(s);
   });
 
-  if (sliders.length && !reduceMotion) {
-    var wipeQueued = false;
-    function wipe() {
-      wipeQueued = false;
-      var vh = window.innerHeight;
+  if (sliders.length) {
+    var measure = function () {
+      viewH = window.innerHeight;
+      viewW = window.innerWidth;
       sliders.forEach(function (s) {
-        var r = s.ba.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh) { s.held = false; return; } // off screen: scroll takes over again
-        if (s.held) return;
-        var centre = (r.top + r.height / 2) / vh;
-        var t = (WIPE_START - centre) / (WIPE_START - WIPE_END); // 0 → 1 while scrolling down
+        // offsetTop ignores transforms, so the scroll-reveal lift does not skew the numbers
+        var top = 0, el = s.ba;
+        while (el) { top += el.offsetTop; el = el.offsetParent; }
+        s.top = top;
+        s.height = s.ba.offsetHeight;
+        var w = s.ba.offsetWidth;
+        if (w !== s.width) { s.width = w; var p = s.pos; s.pos = -1; s.setPos(p < 0 ? 100 : p); }
+      });
+    };
+    var wipe = function () {
+      wipeQueued = false;
+      var y = window.scrollY;
+      sliders.forEach(function (s) {
+        var top = s.top - y, bottom = top + s.height;
+        if (bottom < 0 || top > viewH) { s.held = false; return; } // off screen: scroll takes over again
+        if (s.held || reduceMotion) return;
+        var centre = (top + s.height / 2) / viewH;
+        var t = (WIPE_START - centre) / (WIPE_START - WIPE_END);  // 0 → 1 while scrolling down
         s.setPos(100 - Math.max(0, Math.min(1, t)) * 100);
       });
-    }
-    function queueWipe() {
+    };
+    var wipeQueued = false;
+    var queueWipe = function () {
       if (!wipeQueued) { wipeQueued = true; requestAnimationFrame(wipe); }
-    }
+    };
     window.addEventListener("scroll", queueWipe, { passive: true });
-    window.addEventListener("resize", queueWipe);
+    // Re-measure only when the layout really changes: width (rotation, window resize) or page
+    // height (images loading above). A height-only resize is the phone's address bar: ignored.
+    window.addEventListener("resize", function () {
+      if (window.innerWidth !== viewW) { measure(); queueWipe(); }
+    });
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(function () { measure(); queueWipe(); }).observe(document.body);
+    }
+    window.addEventListener("load", function () { measure(); queueWipe(); });
+    measure();
+    if (reduceMotion) sliders.forEach(function (s) { s.setPos(50); s.range.value = 50; });
     wipe();
   }
 
