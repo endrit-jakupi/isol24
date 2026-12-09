@@ -13,15 +13,15 @@ assets/img/       web-sized photos used by the page
 assets/           original photos and brand guide (not loaded by the page)
 ```
 
-## 1. Contact form setup (one time, required)
+## 1. Contact form (Web3Forms)
 
-The form sends messages through the free service Web3Forms.
+The form sends messages through the free service Web3Forms (250 messages a month on the free plan).
+An access key is already set in `index.html` (`name="access_key"`). Messages go to the email
+address that key was created for.
 
-1. Go to https://web3forms.com and enter **info@isol24.ch** to create an access key.
-2. Open the email Web3Forms sends to info@isol24.ch and copy the key.
-3. In `index.html`, replace `YOUR_WEB3FORMS_KEY` with that key.
-
-Until this is done, the form shows an error asking visitors to write to info@isol24.ch directly.
+To send messages to a different address (e.g. **info@isol24.ch**): go to https://web3forms.com,
+enter that address, copy the key from the email Web3Forms sends, and replace the value of
+`access_key` in `index.html`.
 
 ## 2. Preview locally
 
