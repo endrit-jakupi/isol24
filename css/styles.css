@@ -315,7 +315,7 @@ h3 {
 }
 .hero-card {
   position: relative;
-  width: min(620px, 100%);
+  width: min(820px, 100%);
 }
 .hero-frame {
   position: absolute;
@@ -339,11 +339,15 @@ h3 {
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-.hero-title .line { display: block; overflow: hidden; padding-bottom: .04em; }
+.hero-title .line { overflow: hidden; padding-bottom: .04em; }
 .hero-title .line > span { display: inline-block; animation: line-up .8s cubic-bezier(.2, .7, .2, 1) both; }
 .hero-title .line:nth-child(1) > span { animation-delay: 1.25s; }
 .hero-title .line:nth-child(2) > span { animation-delay: 1.4s; }
 .hero-title .line:nth-child(3) > span { animation-delay: 1.55s; }
+/* the words flow side by side and only wrap when the line is full:
+   "Professionalität, Exzellenz," / "Erfahrung" */
+.hero-title .line { display: inline-block; vertical-align: top; }
+.hero-title .line:last-child { display: block; }   /* "Erfahrung" always on its own line */
 @keyframes line-up { from { transform: translateY(105%); } to { transform: none; } }
 
 .hero-text {
@@ -364,7 +368,7 @@ h3 {
   .hero-inner { justify-content: center; }
   .hero-card { width: min(calc(100% - 16px), 380px); }   /* red panel exactly centred; the white block peeks out 10px on its right */
   .hero-panel { padding: 18px 18px 20px; }
-  .hero-title { font-size: 1.25rem; }
+  .hero-title { font-size: min(1.25rem, 5.4vw); }   /* shrinks a touch on narrow phones so "Professionalität, Exzellenz," still fits on one line */
   .hero-text { margin-top: 8px; font-size: .8125rem; line-height: 1.5; }
   /* the panel reaches further down into the next section, which gets more room above its heading */
   main .hero { --overlap: 64px; }   /* "main" so this wins over the 760px rule further down */
