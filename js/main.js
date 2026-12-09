@@ -188,23 +188,52 @@
         sec.querySelectorAll(".container > *").forEach(function (el) { revealEls.push(el); });
       }
     });
+    var pending = [];
+    function reveal(el, delay) {
+      var k = pending.indexOf(el);
+      if (k < 0) return;                 // already revealed
+      pending.splice(k, 1);
+      revealObserver.unobserve(el);
+      el.style.setProperty("--reveal-delay", delay + "s");
+      // A photo that is still loading would rise in as an empty box and then pop in,
+      // so wait for it (at most 1.5 s) before revealing.
+      var img = el.tagName === "IMG" ? el : el.querySelector("img");
+      if (!img || img.complete) { el.classList.add("is-in"); return; }
+      var done = false;
+      var go = function () { if (!done) { done = true; el.classList.add("is-in"); } };
+      img.addEventListener("load", go, { once: true });
+      img.addEventListener("error", go, { once: true });
+      setTimeout(go, 1500);
+    }
     var revealObserver = new IntersectionObserver(function (entries) {
       // items that appear together come in one after another, top-left first
       var shown = entries.filter(function (e) { return e.isIntersecting; });
       shown.sort(function (a, b) {
         return (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left);
       });
-      shown.forEach(function (e, i) {
-        e.target.style.setProperty("--reveal-delay", Math.min(i, 6) * 0.09 + "s");
-        e.target.classList.add("is-in");
-        revealObserver.unobserve(e.target);
-      });
+      shown.forEach(function (e, i) { reveal(e.target, Math.min(i, 6) * 0.09); });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
     revealEls.forEach(function (el) {
       if (el.closest(".hero")) return;
       el.classList.add("reveal");
+      pending.push(el);
       revealObserver.observe(el);
     });
+    // Backup for fast flicks: the browser can skip an item that passes the screen between
+    // two checks, which would leave it invisible. After each scroll, anything already above
+    // the bottom of the screen that is still hidden is revealed.
+    var catchQueued = false;
+    window.addEventListener("scroll", function () {
+      if (catchQueued || !pending.length) return;
+      catchQueued = true;
+      setTimeout(function () {
+        catchQueued = false;
+        var limit = window.innerHeight * 0.92;
+        pending.slice().forEach(function (el) {
+          if (el.getBoundingClientRect().top < limit) reveal(el, 0);
+        });
+      }, 150);
+    }, { passive: true });
   }
 
   /* ---------- References: click a strip to open it (one at a time) ---------- */
