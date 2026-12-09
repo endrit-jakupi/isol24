@@ -379,8 +379,8 @@ h3 {
   main .hero { --overlap: 64px; }   /* "main" so this wins over the 760px rule further down */
   .hero .hero-inner { padding-top: max(310px, 41svh); }   /* more photo visible above the panel */
   .hero + .section { padding-top: 136px; }
-  /* photo: zoomed in a little on the lower middle (the pumps and pipes) */
-  .hero-bg { top: -9%; height: 130%; object-position: 50% 60%; }
+  /* same wide photo as on laptops; the narrow screen shows its middle, where the pipes are */
+  .hero-bg { object-position: 47% 50%; }
 }
 
 @media (max-width: 760px) {
@@ -884,8 +884,8 @@ h3 {
 .btn-send[disabled] { opacity: .6; cursor: progress; }
 
 .form-status { font-weight: 500; }
-.form-status.is-success { color: #0B7A2B; }
-.form-status.is-error { color: #C40000; }
+.form-status.is-success { color: var(--white); }
+.form-status.is-error { color: var(--red); }
 
 @media (max-width: 860px) {
   .contact-grid { grid-template-columns: 1fr; }
